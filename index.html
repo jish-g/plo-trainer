@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLO Preflop Trainer · 9-Max</title>
+<title>PLO Preflop Trainer · 9-Max · v2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -190,6 +190,179 @@
     letter-spacing:.22em;
     opacity:.55;
     margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .hand-counter{
+    color:var(--gold);
+    opacity:.9;
+    letter-spacing:.15em;
+  }
+  .micro-progress{
+    margin-top:18px;
+    height:32px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .micro-progress.show{opacity:.55}
+
+  /* Results screen */
+  .results{padding:8px 0}
+  .results-head{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    opacity:.5;
+    margin-bottom:8px;
+  }
+  .results-title{
+    font-family:"Fraunces",serif;
+    font-size:30px;
+    line-height:1.15;
+    margin-bottom:6px;
+  }
+  .results-sub{font-size:14px;opacity:.65;margin-bottom:28px}
+  .scorebox{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .scorebox .card-stat{
+    border:1px solid var(--line-2);
+    background:rgba(244,237,224,.03);
+    padding:16px 12px;
+  }
+  .scorebox .num{
+    font-family:"Fraunces",serif;
+    font-size:30px;
+    font-weight:600;
+    line-height:1;
+    color:var(--gold);
+  }
+  .scorebox .num.ok{color:var(--good)}
+  .scorebox .num.bad{color:var(--bad)}
+  .scorebox .lbl{
+    font-family:"JetBrains Mono",monospace;
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    opacity:.55;
+    margin-top:8px;
+  }
+  .breakdown{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .br-cell{
+    padding:12px 14px;
+    border-left:2px solid var(--line-2);
+    background:rgba(244,237,224,.025);
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+  }
+  .br-cell .br-l{opacity:.55;text-transform:uppercase;letter-spacing:.15em;font-size:9px;margin-bottom:4px}
+  .br-cell .br-v{font-size:14px;color:var(--gold)}
+
+  .mistakes-head{
+    font-family:"Fraunces",serif;
+    font-size:18px;
+    margin:24px 0 12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line);
+  }
+  .mistake-list{
+    max-height:380px;
+    overflow-y:auto;
+    padding-right:6px;
+    margin:0 -4px;
+  }
+  .mistake-list::-webkit-scrollbar{width:6px}
+  .mistake-list::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+  .mistake-row{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:14px;
+    align-items:center;
+    padding:10px 4px;
+    border-bottom:1px dashed var(--line);
+    font-size:13px;
+  }
+  .mini-cards{display:flex;gap:3px}
+  .mini-card{
+    width:22px;height:30px;
+    background:linear-gradient(180deg,#fbf6e9,#ede2c8);
+    border-radius:3px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    font-family:"Fraunces",serif;
+    font-weight:600;
+    font-size:11px;
+    line-height:1;
+    box-shadow:0 1px 2px rgba(0,0,0,.4);
+    color:var(--ink);
+  }
+  .mini-card .mc-r{font-size:11px}
+  .mini-card .mc-s{font-size:9px;line-height:1;margin-top:1px}
+  .mistake-meta{font-size:11px;opacity:.7;line-height:1.4}
+  .mistake-meta .ctx{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:.6}
+  .verdict{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    text-align:right;
+  }
+  .verdict .you{color:var(--bad);display:block}
+  .verdict .right{color:var(--good);display:block;margin-top:2px}
+
+  .results-actions{
+    display:flex;
+    gap:10px;
+    margin-top:24px;
+    flex-wrap:wrap;
+  }
+  .res-btn{
+    appearance:none;
+    background:var(--gold);
+    color:var(--ink);
+    border:0;
+    padding:14px 22px;
+    font-family:"DM Sans",sans-serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .res-btn:hover{background:var(--gold-bright)}
+  .res-btn.secondary{
+    background:transparent;
+    color:var(--cream);
+    border:1px solid var(--line-2);
+  }
+  .res-btn.secondary:hover{border-color:var(--cream-soft);background:rgba(244,237,224,.05)}
+  .no-mistakes{
+    padding:24px;
+    text-align:center;
+    background:rgba(127,176,105,.07);
+    border-left:3px solid var(--good);
+    font-family:"Fraunces",serif;
+    font-size:16px;
+    font-style:italic;
+    color:var(--good);
   }
   .scenario{
     font-family:"Fraunces",serif;
@@ -459,19 +632,19 @@
   <header>
     <div class="brand">
       <div class="mark">PLO Preflop</div>
-      <div class="sub">9-Max · Trainer</div>
+      <div class="sub">9-Max · Trainer · <span style="color:var(--gold)">v2.0</span></div>
     </div>
     <div class="global-stats">
       <div class="gs-item">
-        <span class="gs-label">Hands</span>
+        <span class="gs-label">Total hands</span>
         <span class="gs-val" id="g-hands">0</span>
       </div>
       <div class="gs-item">
-        <span class="gs-label">Correct</span>
-        <span class="gs-val" id="g-correct">0</span>
+        <span class="gs-label">Sessions done</span>
+        <span class="gs-val" id="g-sessions">0/9</span>
       </div>
       <div class="gs-item">
-        <span class="gs-label">Accuracy</span>
+        <span class="gs-label">Overall</span>
         <span class="gs-val" id="g-acc">—</span>
       </div>
     </div>
@@ -480,24 +653,29 @@
   <div class="positions" id="positions"></div>
 
   <div class="stage">
-    <section class="play">
-      <div class="scenario-label">Scenario</div>
-      <div class="scenario" id="scenario">Loading…</div>
-      <div class="scenario-detail" id="scenario-detail"></div>
+    <section class="play" id="play-section">
+      <!-- Play view -->
+      <div id="play-view">
+        <div class="scenario-label">
+          <span id="scenario-label-text">Scenario</span>
+          <span class="hand-counter" id="hand-counter"></span>
+        </div>
+        <div class="scenario" id="scenario">Loading…</div>
+        <div class="scenario-detail" id="scenario-detail"></div>
 
-      <div class="cards" id="cards"></div>
+        <div class="cards" id="cards"></div>
 
-      <div class="actions">
-        <button class="btn fold" data-act="fold">Fold<span class="key">F</span></button>
-        <button class="btn call" data-act="call">Call<span class="key">C</span></button>
-        <button class="btn raise" data-act="raise">Raise<span class="key">R</span></button>
+        <div class="actions">
+          <button class="btn fold" data-act="fold">Fold<span class="key">F</span></button>
+          <button class="btn call" data-act="call">Call<span class="key">C</span></button>
+          <button class="btn raise" data-act="raise">Raise<span class="key">R</span></button>
+        </div>
+
+        <div class="micro-progress" id="micro-progress"></div>
       </div>
 
-      <div class="feedback" id="feedback"></div>
-      <div class="next-row" id="next-row" style="display:none">
-        <span class="hint-key">press space or N for next hand</span>
-        <button class="next-btn" id="next-btn">Next hand →</button>
-      </div>
+      <!-- Results view (hidden until session complete) -->
+      <div id="results-view" style="display:none"></div>
     </section>
 
     <aside class="side">
@@ -505,8 +683,8 @@
       <div id="pos-stats"></div>
 
       <div class="legend">
-        <p><strong>How it works.</strong> Each scenario presents either an open-raise spot (folded to you) or a spot facing a raise. Decide <em>fold</em>, <em>call</em>, or <em>raise</em>. Goal: 100 hands per position (900 total).</p>
-        <p><strong>9-max</strong> means tighter early position ranges (UTG opens ~10%, broadens through UTG+1, UTG+2, LJ, HJ) and standard ranges in CO, BTN, blinds.</p>
+        <p><strong>How it works.</strong> Pick fold, call, or raise for each hand. <em>Results are hidden during play</em> — you'll get a full breakdown after completing 100 hands at the position.</p>
+        <p><strong>9-max</strong> ranges: UTG opens ~11%, broadening through UTG+1, UTG+2, LJ, HJ to wider CO / BTN / blind ranges.</p>
         <p><strong>Hand strength</strong> is scored on pair value, suitedness, connectivity (rundowns), and high cards — modeled on standard 9-max PLO opening / defending ranges.</p>
       </div>
       <button class="reset-btn" id="reset-btn">Reset all progress</button>
@@ -787,9 +965,14 @@ function scenarioText(s){
 
 /* ----------- State (in-memory) ----------- */
 const defaultState = ()=>({
-  perPos: Object.fromEntries(POSITIONS.map(p=>[p,{played:0,correct:0}])),
+  perPos: Object.fromEntries(POSITIONS.map(p=>[p,{
+    played:0,
+    correct:0,
+    history:[]   // array of {scenario, hand, correct, chosen, score, tags}
+  }])),
   current: null,
-  activePos: 'UTG'
+  activePos: 'UTG',
+  view: 'play'   // 'play' | 'results'
 });
 let state = defaultState();
 function saveState(){ /* in-memory; no-op */ }
@@ -800,31 +983,37 @@ const positionsEl = $('#positions');
 const cardsEl = $('#cards');
 const scenarioEl = $('#scenario');
 const detailEl = $('#scenario-detail');
-const feedbackEl = $('#feedback');
-const nextRow = $('#next-row');
-const nextBtn = $('#next-btn');
 const completeArea = $('#complete-area');
 
 function renderPositions(){
   positionsEl.innerHTML = POSITIONS.map(p=>{
     const s = state.perPos[p];
     const pct = Math.min(100, Math.round(100*s.played/HAND_GOAL));
-    const acc = s.played ? Math.round(100*s.correct/s.played) : 0;
     const isActive = state.activePos===p;
     const isDone = s.played >= HAND_GOAL;
+    // No accuracy spoiler until session is fully played out
+    const accText = isDone ? Math.round(100*s.correct/s.played)+'% acc'
+                  : (s.played > 0 ? '…' : '—');
     return `<div class="pos ${isActive?'active':''} ${isDone?'done':''}" data-pos="${p}">
       <div class="pos-name">${p}</div>
       <div class="pos-prog">${s.played}<span style="opacity:.4">/${HAND_GOAL}</span></div>
       <div class="pos-bar"><i style="width:${pct}%"></i></div>
-      <div class="pos-acc">${s.played?acc+'% acc':'—'}</div>
+      <div class="pos-acc">${accText}</div>
     </div>`;
   }).join('');
   positionsEl.querySelectorAll('.pos').forEach(el=>{
     el.addEventListener('click',()=>{
-      state.activePos = el.dataset.pos;
+      const newPos = el.dataset.pos;
+      state.activePos = newPos;
       saveState();
       renderPositions();
-      newHand();
+      // If this position is already complete, show its results.
+      // Otherwise start playing.
+      if (state.perPos[newPos].played >= HAND_GOAL){
+        showResults(newPos);
+      } else {
+        newHand();
+      }
     });
   });
 }
@@ -833,31 +1022,40 @@ function renderSidePanel(){
   const sp = $('#pos-stats');
   sp.innerHTML = POSITIONS.map(p=>{
     const s = state.perPos[p];
-    const acc = s.played ? Math.round(100*s.correct/s.played) : null;
+    const isDone = s.played >= HAND_GOAL;
+    // Only show accuracy AFTER the session is complete (no spoilers mid-session)
+    const acc = isDone ? Math.round(100*s.correct/s.played) : null;
     const cls = acc===null?'':(acc>=70?'ok':acc<55?'bad':'');
+    const accText = acc!==null ? ` · ${acc}%` : (s.played>0 ? ' · in progress' : '');
     return `<div class="stat-row">
       <span class="lbl">${p} · ${POS_NAMES[p]}</span>
-      <span class="val ${cls}">${s.played}/${HAND_GOAL}${acc!==null?` · ${acc}%`:''}</span>
+      <span class="val ${cls}">${s.played}/${HAND_GOAL}${accText}</span>
     </div>`;
   }).join('');
 }
 
 function renderGlobals(){
-  let played=0, correct=0;
+  let played=0, correct=0, doneSessions=0;
   for (const p of POSITIONS){
     played += state.perPos[p].played;
-    correct += state.perPos[p].correct;
+    // Only count accuracy from completed sessions to avoid spoiling in-progress hands
+    if (state.perPos[p].played >= HAND_GOAL){
+      correct += state.perPos[p].correct;
+      doneSessions++;
+    }
   }
   $('#g-hands').textContent = played;
-  $('#g-correct').textContent = correct;
-  $('#g-acc').textContent = played ? Math.round(100*correct/played)+'%' : '—';
+  $('#g-sessions').textContent = `${doneSessions}/${POSITIONS.length}`;
+  // Overall accuracy across COMPLETED sessions only
+  const completedHands = doneSessions * HAND_GOAL;
+  $('#g-acc').textContent = completedHands ? Math.round(100*correct/completedHands)+'%' : '—';
 
   // overall complete banner
   const allDone = POSITIONS.every(p=>state.perPos[p].played >= HAND_GOAL);
   completeArea.innerHTML = allDone ? `
     <div class="complete-banner">
-      <div class="t">600 hands complete</div>
-      <div class="s">Overall accuracy ${played?Math.round(100*correct/played):0}%</div>
+      <div class="t">900 hands complete</div>
+      <div class="s">Overall accuracy ${completedHands?Math.round(100*correct/completedHands):0}%</div>
     </div>` : '';
 }
 
@@ -874,11 +1072,13 @@ function renderCards(hand){
 }
 
 function newHand(){
-  // If active position is at goal, auto-pick another that isn't
+  // If active position is at goal, show results for that position
   if (state.perPos[state.activePos].played >= HAND_GOAL){
-    const next = POSITIONS.find(p=>state.perPos[p].played < HAND_GOAL);
-    if (next) state.activePos = next;
+    showResults(state.activePos);
+    return;
   }
+  state.view = 'play';
+  showPlayView();
   const pos = state.activePos;
   const scenario = buildScenario(pos);
   const hand = dealHand();
@@ -891,63 +1091,211 @@ function newHand(){
   detailEl.textContent = txt.detail;
   renderCards(hand);
   renderPositions();
-  feedbackEl.className = 'feedback';
-  feedbackEl.innerHTML = '';
-  nextRow.style.display = 'none';
+  // hand counter
+  const played = state.perPos[pos].played;
+  $('#hand-counter').textContent = `Hand ${played + 1} of ${HAND_GOAL}`;
+  // hide micro-progress
+  const mp = $('#micro-progress');
+  mp.classList.remove('show');
+  mp.textContent = '';
   // Re-enable buttons
   document.querySelectorAll('.btn[data-act]').forEach(b=>b.disabled=false);
 }
 
-function explain(scenario, hand, ev, correct, chosen){
-  const ok = chosen === correct;
-  const handStr = hand.map(c=>c.r+SUIT_GLYPH[c.s]).join(' ');
-  let why = '';
-  const tagSet = new Set(ev.tags);
-  const niceTags = [...tagSet].filter(t=>!['rainbow','pair'].includes(t));
-  const tagStr = niceTags.length ? niceTags.join(' · ') : 'no special structure';
-
-  if (scenario.kind==='open'){
-    const t = OPEN_THRESH[scenario.pos];
-    if (correct==='raise'){
-      why = `From ${scenario.pos} the open threshold is ${t}. Your hand scores ${ev.score} → open-raise. Strengths: ${tagStr}.`;
-    } else {
-      why = `From ${scenario.pos} the open threshold is ${t}. Your hand scores ${ev.score} → fold. ${tagStr.includes('low')||ev.score<20?'Too weak — small/disconnected/non-suited.':'Marginal but not strong enough for this position.'}`;
-    }
-  } else {
-    const t = FACE_THRESH[scenario.pos];
-    if (correct==='raise'){
-      why = `Facing a raise in ${scenario.pos}, 3-bet threshold is ${t.threeBet}. Score ${ev.score} qualifies as a 3-bet (${tagStr}).`;
-    } else if (correct==='call'){
-      why = `Facing a raise in ${scenario.pos}, call range is score ${t.call}–${t.threeBet}. You score ${ev.score} (${tagStr}) — flat-call to play postflop with position/equity.`;
-    } else {
-      why = `Facing a raise in ${scenario.pos}, call threshold is ${t.call}. You score ${ev.score} (${tagStr}) — fold; not enough strength against a raiser's range.`;
-    }
-  }
-
-  return {ok, why, handStr};
+function showPlayView(){
+  $('#play-view').style.display = '';
+  $('#results-view').style.display = 'none';
+}
+function showResultsView(){
+  $('#play-view').style.display = 'none';
+  $('#results-view').style.display = '';
 }
 
 function act(chosen){
   if (!state.current) return;
   const {pos, scenario, hand, correct} = state.current;
   const ev = evalHand(hand);
-  const r = explain(scenario, hand, ev, correct, chosen);
+  const isCorrect = chosen === correct;
 
+  // Record full history (no reveal yet)
   state.perPos[pos].played += 1;
-  if (r.ok) state.perPos[pos].correct += 1;
+  if (isCorrect) state.perPos[pos].correct += 1;
+  state.perPos[pos].history.push({
+    scenario:{...scenario},
+    hand: hand.map(c=>({...c})),
+    correct, chosen,
+    score: ev.score,
+    tags: ev.tags
+  });
   saveState();
 
-  feedbackEl.className = 'feedback show ' + (r.ok?'correct':'wrong');
-  feedbackEl.innerHTML = `
-    <div class="fb-head ${r.ok?'correct':'wrong'}">${r.ok?'Correct':'Incorrect'} — ${labelFor(correct)}</div>
-    <div class="fb-text">${r.why}</div>
-    <div class="fb-score">${r.handStr} · score ${ev.score} · you chose ${chosen.toUpperCase()}</div>
-  `;
-  document.querySelectorAll('.btn[data-act]').forEach(b=>b.disabled=true);
-  nextRow.style.display = 'flex';
+  // Update side stats but NOT the global accuracy reveal
   renderPositions();
   renderSidePanel();
   renderGlobals();
+
+  // Show neutral micro-progress
+  const mp = $('#micro-progress');
+  const remaining = HAND_GOAL - state.perPos[pos].played;
+  mp.textContent = remaining > 0
+    ? `${state.perPos[pos].played} / ${HAND_GOAL} recorded · ${remaining} remaining`
+    : `Session complete — preparing your results…`;
+  mp.classList.add('show');
+
+  // Disable buttons briefly so multiple clicks don't double-record
+  document.querySelectorAll('.btn[data-act]').forEach(b=>b.disabled=true);
+
+  // Auto-advance: short pause for the eye, then next hand or results
+  setTimeout(()=>{
+    if (state.perPos[pos].played >= HAND_GOAL){
+      showResults(pos);
+    } else {
+      newHand();
+    }
+  }, 280);
+}
+
+function showResults(pos){
+  state.view = 'results';
+  showResultsView();
+  const s = state.perPos[pos];
+  const acc = s.played ? Math.round(100*s.correct/s.played) : 0;
+  const wrong = s.played - s.correct;
+  const mistakes = s.history.filter(h => h.chosen !== h.correct);
+
+  // Action breakdown
+  const choseFreq = {fold:0,call:0,raise:0};
+  const correctFreq = {fold:0,call:0,raise:0};
+  s.history.forEach(h=>{
+    choseFreq[h.chosen]++;
+    correctFreq[h.correct]++;
+  });
+
+  // Confusion matrix-ish: how often each correct action was missed
+  const missByCorrect = {fold:{wrong:0,total:0},call:{wrong:0,total:0},raise:{wrong:0,total:0}};
+  s.history.forEach(h=>{
+    missByCorrect[h.correct].total++;
+    if (h.chosen !== h.correct) missByCorrect[h.correct].wrong++;
+  });
+
+  const verdict = acc>=85?'Excellent':acc>=70?'Solid':acc>=55?'Decent — keep going':'Needs work';
+  const verdictColor = acc>=70?'ok':acc<55?'bad':'';
+
+  let mistakesHtml = '';
+  if (mistakes.length === 0){
+    mistakesHtml = `<div class="no-mistakes">Perfect session — no mistakes to review.</div>`;
+  } else {
+    mistakesHtml = `<div class="mistake-list">${mistakes.map(m=>renderMistakeRow(m)).join('')}</div>`;
+  }
+
+  $('#results-view').innerHTML = `
+    <div class="results">
+      <div class="results-head">${POS_NAMES[pos]} · session complete</div>
+      <div class="results-title">${pos} — ${acc}% accuracy</div>
+      <div class="results-sub">${verdict}. ${s.correct} correct, ${wrong} mistakes across ${s.played} hands.</div>
+
+      <div class="scorebox">
+        <div class="card-stat">
+          <div class="num ${verdictColor}">${acc}%</div>
+          <div class="lbl">Accuracy</div>
+        </div>
+        <div class="card-stat">
+          <div class="num ok">${s.correct}</div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="card-stat">
+          <div class="num bad">${wrong}</div>
+          <div class="lbl">Mistakes</div>
+        </div>
+        <div class="card-stat">
+          <div class="num">${s.played}</div>
+          <div class="lbl">Hands</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="br-cell">
+          <div class="br-l">You chose</div>
+          <div class="br-v">F ${choseFreq.fold} · C ${choseFreq.call} · R ${choseFreq.raise}</div>
+        </div>
+        <div class="br-cell">
+          <div class="br-l">Correct was</div>
+          <div class="br-v">F ${correctFreq.fold} · C ${correctFreq.call} · R ${correctFreq.raise}</div>
+        </div>
+        <div class="br-cell">
+          <div class="br-l">Missed folds</div>
+          <div class="br-v">${missByCorrect.fold.wrong} of ${missByCorrect.fold.total}</div>
+        </div>
+        <div class="br-cell">
+          <div class="br-l">Missed raises</div>
+          <div class="br-v">${missByCorrect.raise.wrong} of ${missByCorrect.raise.total}</div>
+        </div>
+      </div>
+
+      <div class="mistakes-head">Review your ${mistakes.length} mistake${mistakes.length===1?'':'s'}</div>
+      ${mistakesHtml}
+
+      <div class="results-actions">
+        <button class="res-btn" id="play-again">Play this position again</button>
+        ${nextIncompletePosition() ? `<button class="res-btn secondary" id="next-pos">Move to ${nextIncompletePosition()} →</button>` : ''}
+        <button class="res-btn secondary" id="back-to-positions">Pick another position</button>
+      </div>
+    </div>
+  `;
+
+  // Hook up result buttons
+  $('#play-again').addEventListener('click', ()=>{
+    state.perPos[pos] = {played:0, correct:0, history:[]};
+    saveState();
+    renderPositions();
+    renderSidePanel();
+    renderGlobals();
+    newHand();
+  });
+  const nextBtn = $('#next-pos');
+  if (nextBtn) nextBtn.addEventListener('click', ()=>{
+    const np = nextIncompletePosition();
+    if (np){
+      state.activePos = np;
+      newHand();
+    }
+  });
+  $('#back-to-positions').addEventListener('click', ()=>{
+    showPlayView();
+    $('#scenario').textContent = 'Pick a position above to start a session.';
+    $('#scenario-detail').textContent = '';
+    $('#cards').innerHTML = '';
+    $('#hand-counter').textContent = '';
+    $('#micro-progress').classList.remove('show');
+  });
+}
+
+function nextIncompletePosition(){
+  return POSITIONS.find(p=>state.perPos[p].played < HAND_GOAL && p !== state.activePos);
+}
+
+function renderMistakeRow(m){
+  const handCards = m.hand.map(c=>{
+    return `<div class="mini-card ${SUIT_CLASS[c.s]}">
+      <div class="mc-r">${c.r}</div>
+      <div class="mc-s">${SUIT_GLYPH[c.s]}</div>
+    </div>`;
+  }).join('');
+  const ctx = m.scenario.kind==='open'
+    ? `Open spot · folded to ${m.scenario.pos}`
+    : `Facing ${m.scenario.raiser} raise · score ${m.score}`;
+  const tagStr = m.tags.filter(t=>!['rainbow'].includes(t)).slice(0,3).join(' · ') || '—';
+  return `<div class="mistake-row">
+    <div class="mini-cards">${handCards}</div>
+    <div class="mistake-meta">
+      <div>${tagStr}</div>
+      <div class="ctx">${ctx}</div>
+    </div>
+    <div class="verdict">
+      <span class="you">You: ${m.chosen}</span>
+      <span class="right">Right: ${m.correct}</span>
+    </div>
+  </div>`;
 }
 
 function labelFor(a){
@@ -958,23 +1306,17 @@ function labelFor(a){
 document.querySelectorAll('.btn[data-act]').forEach(b=>{
   b.addEventListener('click',()=>act(b.dataset.act));
 });
-nextBtn.addEventListener('click', newHand);
 
 document.addEventListener('keydown', e=>{
   if (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+  // Only respond if play view is showing and buttons enabled
+  if (state.view !== 'play') return;
+  const buttonsActive = !document.querySelector('.btn[data-act]:disabled');
+  if (!buttonsActive) return;
   const k = e.key.toLowerCase();
-  // If feedback is showing, space/n/enter goes to next
-  const showingFb = feedbackEl.classList.contains('show');
-  if (showingFb && (k===' '||k==='n'||k==='enter')){
-    e.preventDefault();
-    newHand();
-    return;
-  }
-  if (!showingFb){
-    if (k==='f') act('fold');
-    else if (k==='c') act('call');
-    else if (k==='r') act('raise');
-  }
+  if (k==='f') act('fold');
+  else if (k==='c') act('call');
+  else if (k==='r') act('raise');
 });
 
 $('#reset-btn').addEventListener('click',()=>{
@@ -987,6 +1329,9 @@ $('#reset-btn').addEventListener('click',()=>{
     newHand();
   }
 });
+
+/* Click on a position to switch sessions */
+// (handled inside renderPositions)
 
 /* init */
 renderPositions();
