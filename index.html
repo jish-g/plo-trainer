@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLO Preflop Trainer · 600 Hands</title>
+<title>PLO Preflop Trainer · 9-Max</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -100,14 +100,14 @@
   /* Position bar */
   .positions{
     display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:8px;
+    grid-template-columns:repeat(9,1fr);
+    gap:6px;
     margin-bottom:36px;
   }
   .pos{
     background:rgba(244,237,224,.03);
     border:1px solid var(--line);
-    padding:14px 12px;
+    padding:12px 8px;
     cursor:pointer;
     transition:all .2s ease;
     position:relative;
@@ -124,15 +124,15 @@
   }
   .pos-name{
     font-family:"Fraunces",serif;
-    font-size:18px;
+    font-size:15px;
     font-weight:600;
-    margin-bottom:6px;
+    margin-bottom:4px;
   }
   .pos-prog{
     font-family:"JetBrains Mono",monospace;
-    font-size:11px;
+    font-size:10px;
     opacity:.7;
-    margin-bottom:8px;
+    margin-bottom:6px;
   }
   .pos-bar{
     height:3px;
@@ -164,6 +164,9 @@
     .stage{grid-template-columns:1fr}
     .positions{grid-template-columns:repeat(3,1fr)}
     .global-stats{font-size:11px;gap:14px}
+  }
+  @media (min-width:881px) and (max-width:1100px){
+    .positions{grid-template-columns:repeat(5,1fr)}
   }
 
   .play{
@@ -456,7 +459,7 @@
   <header>
     <div class="brand">
       <div class="mark">PLO Preflop</div>
-      <div class="sub">6-Max · Trainer</div>
+      <div class="sub">9-Max · Trainer</div>
     </div>
     <div class="global-stats">
       <div class="gs-item">
@@ -502,8 +505,9 @@
       <div id="pos-stats"></div>
 
       <div class="legend">
-        <p><strong>How it works.</strong> Each scenario presents either an open-raise spot (folded to you) or a spot facing a raise. Decide <em>fold</em>, <em>call</em>, or <em>raise</em>. Goal: 100 hands per position.</p>
-        <p><strong>Hand strength</strong> is scored on pair value, suitedness, connectivity (rundowns), and high cards — modeled on standard 6-max PLO opening / defending ranges.</p>
+        <p><strong>How it works.</strong> Each scenario presents either an open-raise spot (folded to you) or a spot facing a raise. Decide <em>fold</em>, <em>call</em>, or <em>raise</em>. Goal: 100 hands per position (900 total).</p>
+        <p><strong>9-max</strong> means tighter early position ranges (UTG opens ~10%, broadens through UTG+1, UTG+2, LJ, HJ) and standard ranges in CO, BTN, blinds.</p>
+        <p><strong>Hand strength</strong> is scored on pair value, suitedness, connectivity (rundowns), and high cards — modeled on standard 9-max PLO opening / defending ranges.</p>
       </div>
       <button class="reset-btn" id="reset-btn">Reset all progress</button>
       <div id="complete-area"></div>
@@ -524,10 +528,13 @@ const SUITS = ['s','h','d','c'];
 const SUIT_GLYPH = {s:'♠',h:'♥',d:'♦',c:'♣'};
 const SUIT_CLASS = {s:'s-spade',h:'s-heart',d:'s-diamond',c:'s-club'};
 
-const POSITIONS = ['UTG','MP','CO','BTN','SB','BB'];
+const POSITIONS = ['UTG','UTG1','UTG2','LJ','HJ','CO','BTN','SB','BB'];
 const POS_NAMES = {
   UTG:'Under the Gun',
-  MP:'Middle Position',
+  UTG1:'UTG+1',
+  UTG2:'UTG+2',
+  LJ:'Lojack',
+  HJ:'Hijack',
   CO:'Cutoff',
   BTN:'Button',
   SB:'Small Blind',
@@ -666,16 +673,31 @@ function dealHand(){
 }
 
 /* ----------- Decide correct action ----------- */
-// Thresholds tuned to roughly match standard 6-max PLO ranges.
-const OPEN_THRESH = { UTG:50, MP:42, CO:34, BTN:26, SB:30 };
-// Facing a raise: 3-bet/call/fold thresholds (called by "facing")
+// Thresholds calibrated against standard 9-max PLO opening ranges.
+// 9-max has 8 players left to act from UTG, so early position is meaningfully
+// tighter than middle, which is tighter than CO/BTN/blinds.
+const OPEN_THRESH = {
+  UTG:  31,  // ~11% — premium hands only
+  UTG1: 28,  // ~14%
+  UTG2: 25,  // ~17%
+  LJ:   22,  // ~21%
+  HJ:   19,  // ~26%
+  CO:   16,  // ~32%
+  BTN:  12,  // ~42% — wide
+  SB:   17   // ~29% — OOP, tighter than BTN
+};
+// Facing a raise: 3-bet / call / fold thresholds (score >= threeBet → 3-bet,
+// else >= call → call, else fold)
 const FACE_THRESH = {
-  UTG:  {threeBet:60, call:42},
-  MP:   {threeBet:58, call:40},
-  CO:   {threeBet:55, call:37},
-  BTN:  {threeBet:52, call:32},
-  SB:   {threeBet:55, call:38},  // OOP, tighter call
-  BB:   {threeBet:54, call:24}   // closes action, getting price
+  UTG:  {threeBet:42, call:28},
+  UTG1: {threeBet:40, call:26},
+  UTG2: {threeBet:38, call:24},
+  LJ:   {threeBet:36, call:22},
+  HJ:   {threeBet:35, call:20},
+  CO:   {threeBet:33, call:18},
+  BTN:  {threeBet:31, call:14},
+  SB:   {threeBet:35, call:20},  // OOP, tighter call
+  BB:   {threeBet:33, call:10}   // closes action, getting price → defends wide
 };
 
 function correctAction(scenario, hand){
@@ -692,9 +714,9 @@ function correctAction(scenario, hand){
 
   // facing a raise
   const t = FACE_THRESH[scenario.pos];
-  // Premium 3-bet adjustments
-  if (isAA && (isDS || score >= 55)) return 'raise';
-  if (isKK && isDS && score >= 55)   return 'raise';
+  // Premium 3-bet adjustments: AA always 3-bets if double-suited or score≥35
+  if (isAA && (isDS || score >= 35)) return 'raise';
+  if (isKK && isDS && score >= 35)   return 'raise';
 
   if (score >= t.threeBet) return 'raise';
   if (score >= t.call)     return 'call';
@@ -703,21 +725,29 @@ function correctAction(scenario, hand){
 
 /* ----------- Build a scenario ----------- */
 // Distribution per position of (open vs facing-raise)
+// Earlier positions almost always face fold-to-them. Later positions face raises more often.
 const SCEN_MIX = {
-  UTG: [['open',1.0]],
-  MP:  [['open',0.6],['face',0.4]],
-  CO:  [['open',0.4],['face',0.6]],
-  BTN: [['open',0.25],['face',0.75]],
-  SB:  [['open',0.3],['face',0.7]],
-  BB:  [['face',1.0]]
+  UTG:  [['open',1.0]],
+  UTG1: [['open',0.85],['face',0.15]],
+  UTG2: [['open',0.7],['face',0.3]],
+  LJ:   [['open',0.55],['face',0.45]],
+  HJ:   [['open',0.45],['face',0.55]],
+  CO:   [['open',0.35],['face',0.65]],
+  BTN:  [['open',0.22],['face',0.78]],
+  SB:   [['open',0.25],['face',0.75]],
+  BB:   [['face',1.0]]
 };
+// Who could have raised before each position?
 const RAISER_OPTIONS = {
-  UTG: ['UTG','MP','CO','BTN','SB'],
-  MP:  ['UTG'],
-  CO:  ['UTG','MP'],
-  BTN: ['UTG','MP','CO'],
-  SB:  ['UTG','MP','CO','BTN'],
-  BB:  ['UTG','MP','CO','BTN','SB']
+  UTG:  [],
+  UTG1: ['UTG'],
+  UTG2: ['UTG','UTG1'],
+  LJ:   ['UTG','UTG1','UTG2'],
+  HJ:   ['UTG','UTG1','UTG2','LJ'],
+  CO:   ['UTG','UTG1','UTG2','LJ','HJ'],
+  BTN:  ['UTG','UTG1','UTG2','LJ','HJ','CO'],
+  SB:   ['UTG','UTG1','UTG2','LJ','HJ','CO','BTN'],
+  BB:   ['UTG','UTG1','UTG2','LJ','HJ','CO','BTN','SB']
 };
 
 function pickWeighted(arr){
@@ -728,7 +758,11 @@ function pickWeighted(arr){
 }
 
 function buildScenario(pos){
-  const kind = pickWeighted(SCEN_MIX[pos]);
+  let kind = pickWeighted(SCEN_MIX[pos]);
+  // Safety: if facing-raise picked but no possible raisers, fall back to open
+  if (kind === 'face' && (!RAISER_OPTIONS[pos] || RAISER_OPTIONS[pos].length === 0)){
+    kind = 'open';
+  }
   if (kind === 'open'){
     return {pos, kind:'open'};
   }
