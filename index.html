@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLO Preflop Trainer · 9-Max · v2.0</title>
+<title>PLO Preflop Trainer · 9-Max · v3.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -299,22 +299,23 @@
     border-bottom:1px dashed var(--line);
     font-size:13px;
   }
-  .mini-cards{display:flex;gap:3px}
+  .mini-cards{display:flex;gap:4px}
   .mini-card{
-    width:22px;height:30px;
-    background:linear-gradient(180deg,#fbf6e9,#ede2c8);
-    border-radius:3px;
+    width:28px;height:38px;
+    background:linear-gradient(180deg,#ffffff,#f4f4f4);
+    border:1px solid rgba(0,0,0,.15);
+    border-radius:4px;
     display:flex;flex-direction:column;
     align-items:center;justify-content:center;
     font-family:"Fraunces",serif;
-    font-weight:600;
-    font-size:11px;
+    font-weight:700;
     line-height:1;
-    box-shadow:0 1px 2px rgba(0,0,0,.4);
+    box-shadow:0 1px 3px rgba(0,0,0,.4);
     color:var(--ink);
+    padding:3px 0;
   }
-  .mini-card .mc-r{font-size:11px}
-  .mini-card .mc-s{font-size:9px;line-height:1;margin-top:1px}
+  .mini-card .mc-r{font-size:14px;letter-spacing:-.02em}
+  .mini-card .mc-s{font-size:11px;line-height:1;margin-top:2px}
   .mistake-meta{font-size:11px;opacity:.7;line-height:1.4}
   .mistake-meta .ctx{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:.6}
   .verdict{
@@ -364,6 +365,78 @@
     font-style:italic;
     color:var(--good);
   }
+
+  /* Heatmap (v3) */
+  .heatmap-section{margin-top:28px}
+  .heatmap-title{
+    font-family:"Fraunces",serif;
+    font-size:18px;
+    margin-bottom:6px;
+  }
+  .heatmap-sub{font-size:12px;opacity:.6;margin-bottom:14px;line-height:1.5}
+  .heatmap{
+    display:grid;
+    grid-template-columns:130px repeat(3, 1fr);
+    gap:3px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+  }
+  .hm-corner, .hm-col-head, .hm-row-head, .hm-cell{
+    padding:8px 6px;
+    background:rgba(244,237,224,.03);
+    text-align:center;
+    border:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+  }
+  .hm-corner{background:transparent;border-color:transparent}
+  .hm-col-head, .hm-row-head{
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    opacity:.7;
+    font-weight:600;
+    background:rgba(244,237,224,.05);
+  }
+  .hm-row-head{text-align:left;padding-left:10px;align-items:flex-start}
+  .hm-cell{
+    cursor:default;
+    transition:transform .1s ease;
+    position:relative;
+  }
+  .hm-cell .hm-pct{font-size:13px;font-weight:600;color:var(--cream)}
+  .hm-cell .hm-n{font-size:9px;opacity:.55;margin-top:2px}
+  .hm-cell.empty{opacity:.25}
+  .hm-cell.empty .hm-pct{color:var(--cream-soft);opacity:.5}
+  /* Accuracy color tiers */
+  .hm-cell.t-perfect{background:rgba(127,176,105,.45);border-color:rgba(127,176,105,.7)}
+  .hm-cell.t-good   {background:rgba(127,176,105,.25);border-color:rgba(127,176,105,.45)}
+  .hm-cell.t-ok     {background:rgba(212,168,74,.18);border-color:rgba(212,168,74,.35)}
+  .hm-cell.t-poor   {background:rgba(194,90,90,.22);border-color:rgba(194,90,90,.4)}
+  .hm-cell.t-bad    {background:rgba(194,90,90,.4);border-color:rgba(194,90,90,.65)}
+  .hm-legend{
+    display:flex;
+    gap:14px;
+    margin-top:12px;
+    font-size:10px;
+    opacity:.6;
+    flex-wrap:wrap;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+  }
+  .hm-legend span{display:flex;align-items:center;gap:5px}
+  .hm-legend i{
+    display:inline-block;
+    width:14px;height:10px;
+    border-radius:2px;
+  }
+  .hm-legend .l-perfect i{background:rgba(127,176,105,.55)}
+  .hm-legend .l-good i   {background:rgba(127,176,105,.3)}
+  .hm-legend .l-ok i     {background:rgba(212,168,74,.25)}
+  .hm-legend .l-poor i   {background:rgba(194,90,90,.3)}
+  .hm-legend .l-bad i    {background:rgba(194,90,90,.5)}
   .scenario{
     font-family:"Fraunces",serif;
     font-size:28px;
@@ -381,28 +454,33 @@
   }
 
   /* Cards */
+  /* === Cards (v3 — improved clarity) === */
   .cards{
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:14px;
+    gap:16px;
     margin-bottom:32px;
     perspective:800px;
   }
   .card{
     aspect-ratio:5/7;
-    background:linear-gradient(180deg,#fbf6e9,#ede2c8);
-    border-radius:8px;
+    background:
+      linear-gradient(180deg,#ffffff 0%,#fafafa 100%);
+    border:1px solid rgba(0,0,0,.12);
+    border-radius:10px;
     box-shadow:
-      0 1px 0 rgba(255,255,255,.4) inset,
-      0 -2px 0 rgba(0,0,0,.06) inset,
-      0 6px 16px rgba(0,0,0,.45),
-      0 2px 4px rgba(0,0,0,.3);
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 -1px 0 rgba(0,0,0,.04) inset,
+      0 8px 18px rgba(0,0,0,.5),
+      0 3px 6px rgba(0,0,0,.35);
     position:relative;
     display:flex;
     flex-direction:column;
+    justify-content:space-between;
     padding:10px 12px;
     color:var(--ink);
     animation:dealIn .45s cubic-bezier(.2,.7,.3,1) backwards;
+    overflow:hidden;
   }
   .card:nth-child(1){animation-delay:.0s}
   .card:nth-child(2){animation-delay:.08s}
@@ -412,37 +490,67 @@
     from{transform:translateY(-30px) rotateX(45deg);opacity:0}
     to{transform:none;opacity:1}
   }
+  /* Subtle background suit watermark for instant recognition */
+  .card .watermark{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    font-size:130px;
+    line-height:1;
+    opacity:.07;
+    pointer-events:none;
+    user-select:none;
+    z-index:0;
+  }
   .card .corner{
     font-family:"Fraunces",serif;
-    font-weight:600;
-    line-height:.9;
+    font-weight:700;
+    line-height:.95;
     display:flex;
     flex-direction:column;
     align-items:center;
-    gap:2px;
+    gap:1px;
+    z-index:1;
+    position:relative;
   }
-  .card .rank{font-size:26px}
-  .card .suit-small{font-size:18px;line-height:1}
-  .card .center{
-    flex:1;
+  .card .corner.tl{align-self:flex-start}
+  .card .corner.br{align-self:flex-end;transform:rotate(180deg)}
+  .card .rank{font-size:40px;letter-spacing:-.02em}
+  .card .suit-small{font-size:24px;line-height:1;margin-top:1px}
+  /* Center large suit pip */
+  .card .center-suit{
+    position:absolute;
+    inset:0;
     display:grid;
     place-items:center;
-    font-size:54px;
+    font-size:64px;
     line-height:1;
+    z-index:1;
+    pointer-events:none;
+    text-shadow:0 1px 2px rgba(0,0,0,.08);
   }
-  .card .corner-bot{
-    transform:rotate(180deg);
-    align-self:flex-end;
+
+  @media (max-width:760px){
+    .cards{gap:10px}
+    .card{padding:8px 10px}
+    .card .rank{font-size:30px}
+    .card .suit-small{font-size:18px}
+    .card .center-suit{font-size:48px}
+    .card .watermark{font-size:96px}
   }
-  @media (max-width:540px){
-    .card .rank{font-size:20px}
-    .card .center{font-size:38px}
+  @media (max-width:480px){
+    .card .rank{font-size:24px}
     .card .suit-small{font-size:14px}
+    .card .center-suit{font-size:38px}
+    .card .watermark{font-size:72px}
   }
-  .s-spade{color:var(--spade)}
-  .s-heart{color:var(--heart)}
-  .s-diamond{color:var(--diamond)}
-  .s-club{color:var(--club)}
+
+  /* Stronger, more saturated suit colors for clarity */
+  .s-spade  {color:#0a0a0a}
+  .s-heart  {color:#d61932}
+  .s-diamond{color:#1565d8}
+  .s-club   {color:#0a8f4f}
 
   /* Action buttons */
   .actions{
@@ -632,7 +740,7 @@
   <header>
     <div class="brand">
       <div class="mark">PLO Preflop</div>
-      <div class="sub">9-Max · Trainer · <span style="color:var(--gold)">v2.0</span></div>
+      <div class="sub">9-Max · Trainer · <span style="color:var(--gold)">v3.0</span></div>
     </div>
     <div class="global-stats">
       <div class="gs-item">
@@ -1064,9 +1172,10 @@ function renderCards(hand){
     const cls = SUIT_CLASS[c.s];
     const g = SUIT_GLYPH[c.s];
     return `<div class="card ${cls}">
-      <div class="corner"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
-      <div class="center">${g}</div>
-      <div class="corner corner-bot"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
+      <div class="watermark">${g}</div>
+      <div class="corner tl"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
+      <div class="center-suit">${g}</div>
+      <div class="corner br"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
     </div>`;
   }).join('');
 }
@@ -1232,6 +1341,12 @@ function showResults(pos){
         </div>
       </div>
 
+      <div class="heatmap-section">
+        <div class="heatmap-title">Hand category breakdown</div>
+        <div class="heatmap-sub">Accuracy by hand structure × suitedness. Hover any cell for details. Empty cells mean you didn't see that category this session.</div>
+        ${renderHeatmap(s.history)}
+      </div>
+
       <div class="mistakes-head">Review your ${mistakes.length} mistake${mistakes.length===1?'':'s'}</div>
       ${mistakesHtml}
 
@@ -1272,6 +1387,122 @@ function showResults(pos){
 
 function nextIncompletePosition(){
   return POSITIONS.find(p=>state.perPos[p].played < HAND_GOAL && p !== state.activePos);
+}
+
+/* ---------- Heatmap categorization ---------- */
+// Rows: pair tier / structure of the hand (broad categories that matter strategically)
+// Columns: suitedness (DS / SS / Rainbow)
+
+const HM_ROWS = [
+  {key:'AA',     label:'AA + sides'},
+  {key:'KK',     label:'KK + sides'},
+  {key:'QQJJ',   label:'QQ / JJ + sides'},
+  {key:'midpair',label:'Mid pair (TT-77)'},
+  {key:'lowpair',label:'Low pair (66-22)'},
+  {key:'twopair',label:'Two pair (no top)'},
+  {key:'rundown',label:'Rundown (4 connected)'},
+  {key:'broadway',label:'Broadway-heavy'},
+  {key:'highdang',label:'High + dangler'},
+  {key:'lowmix', label:'Low / weak mix'}
+];
+const HM_COLS = [
+  {key:'ds', label:'Double-suited'},
+  {key:'ss', label:'Single-suited'},
+  {key:'rb', label:'Rainbow / 3-flush'}
+];
+
+function categorizeHand(hand, tags, score){
+  const RANK_VAL = {2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,T:10,J:11,Q:12,K:13,A:14};
+  const vals = hand.map(c=>RANK_VAL[c.r]).sort((a,b)=>b-a);
+  const counts = {};
+  vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+  const pairs = Object.entries(counts).filter(([,c])=>c>=2).map(([v,c])=>({v:+v,c})).sort((a,b)=>b.v-a.v);
+
+  // Column (suitedness)
+  let col = 'rb';
+  if (tags.includes('double-suited')) col = 'ds';
+  else if (tags.includes('A-suited') || tags.includes('hi-suited') || tags.includes('suited')) col = 'ss';
+
+  // Row
+  let row;
+  const topPair = pairs[0]?.v;
+  if (topPair === 14) row = 'AA';
+  else if (topPair === 13) row = 'KK';
+  else if (topPair === 12 || topPair === 11) row = 'QQJJ';
+  else if (topPair >= 7) row = 'midpair';
+  else if (topPair && topPair >= 2) row = 'lowpair';
+  else if (pairs.length >= 2) row = 'twopair';
+  else {
+    // No pair → look at connectivity
+    const uniq = [...new Set(vals)].sort((a,b)=>b-a);
+    if (uniq.length === 4){
+      const totalGap = uniq[0] - uniq[3];
+      const gaps = [];
+      for (let i=0;i<uniq.length-1;i++) gaps.push(uniq[i]-uniq[i+1]);
+      const maxGap = Math.max(...gaps);
+      const broadwayCount = uniq.filter(v=>v>=11).length;
+      const isBroadwayHeavy = broadwayCount >= 3;
+      // Broadway = 3+ cards >=J AND no big dangler. AKQ2 → highdang, not broadway.
+      if (isBroadwayHeavy && maxGap <= 4) row = 'broadway';
+      else if (totalGap <= 5 && maxGap <= 3) row = 'rundown';
+      else if (uniq[0] >= 11 && maxGap >= 4) row = 'highdang';
+      else row = 'lowmix';
+    } else {
+      row = 'lowmix';
+    }
+  }
+  return {row, col};
+}
+
+function renderHeatmap(history){
+  // Aggregate
+  const grid = {};
+  for (const r of HM_ROWS){
+    grid[r.key] = {};
+    for (const c of HM_COLS) grid[r.key][c.key] = {right:0,total:0};
+  }
+  for (const h of history){
+    const {row, col} = categorizeHand(h.hand, h.tags, h.score);
+    grid[row][col].total++;
+    if (h.chosen === h.correct) grid[row][col].right++;
+  }
+
+  // Build markup
+  const cells = [];
+  cells.push(`<div class="hm-corner"></div>`);
+  for (const c of HM_COLS) cells.push(`<div class="hm-col-head">${c.label}</div>`);
+  for (const r of HM_ROWS){
+    cells.push(`<div class="hm-row-head">${r.label}</div>`);
+    for (const c of HM_COLS){
+      const cell = grid[r.key][c.key];
+      if (cell.total === 0){
+        cells.push(`<div class="hm-cell empty" title="No hands of this type">
+          <div class="hm-pct">—</div>
+          <div class="hm-n">0</div>
+        </div>`);
+      } else {
+        const pct = Math.round(100*cell.right/cell.total);
+        let tier = 't-ok';
+        if (pct === 100) tier = 't-perfect';
+        else if (pct >= 80) tier = 't-good';
+        else if (pct >= 60) tier = 't-ok';
+        else if (pct >= 40) tier = 't-poor';
+        else tier = 't-bad';
+        cells.push(`<div class="hm-cell ${tier}" title="${cell.right}/${cell.total} correct (${pct}%)">
+          <div class="hm-pct">${pct}%</div>
+          <div class="hm-n">${cell.right}/${cell.total}</div>
+        </div>`);
+      }
+    }
+  }
+  return `<div class="heatmap">${cells.join('')}</div>
+    <div class="hm-legend">
+      <span class="l-perfect"><i></i>100%</span>
+      <span class="l-good"><i></i>80-99%</span>
+      <span class="l-ok"><i></i>60-79%</span>
+      <span class="l-poor"><i></i>40-59%</span>
+      <span class="l-bad"><i></i>&lt;40%</span>
+    </div>`;
 }
 
 function renderMistakeRow(m){
