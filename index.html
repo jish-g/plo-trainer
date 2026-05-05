@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLO Preflop Trainer · 600 Hands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt:#0d2620;
+    --felt-2:#08160f;
+    --ink:#0a0a0a;
+    --cream:#f4ede0;
+    --cream-soft:#e9dfc9;
+    --gold:#d4a84a;
+    --gold-bright:#f0c75a;
+    --rust:#a8472a;
+    --line:rgba(244,237,224,.12);
+    --line-2:rgba(244,237,224,.22);
+    --spade:#0e0e0e;
+    --heart:#b51a2b;
+    --diamond:#1f5fb5;
+    --club:#0c6a3d;
+    --good:#7fb069;
+    --bad:#c25a5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 800px at 50% -10%, #133128 0%, transparent 60%),
+      radial-gradient(ellipse 900px 600px at 100% 100%, #0a1f18 0%, transparent 60%),
+      var(--felt-2);
+    color:var(--cream);
+    font-family:"DM Sans",system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.025) 1px, transparent 0);
+    background-size:3px 3px;
+    pointer-events:none;
+    z-index:1;
+  }
+  .wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:32px 28px 80px;
+    position:relative;
+    z-index:2;
+  }
+  /* Header */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+  }
+  .brand .mark{
+    font-family:"Fraunces",serif;
+    font-style:italic;
+    font-size:34px;
+    line-height:1;
+    color:var(--gold);
+    letter-spacing:-.01em;
+  }
+  .brand .sub{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    color:var(--cream-soft);
+    opacity:.6;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+  }
+  .global-stats{
+    display:flex;
+    gap:24px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+  }
+  .gs-item{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .gs-label{opacity:.5;text-transform:uppercase;letter-spacing:.15em;font-size:10px}
+  .gs-val{color:var(--gold);font-size:18px}
+
+  /* Position bar */
+  .positions{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:8px;
+    margin-bottom:36px;
+  }
+  .pos{
+    background:rgba(244,237,224,.03);
+    border:1px solid var(--line);
+    padding:14px 12px;
+    cursor:pointer;
+    transition:all .2s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .pos:hover{background:rgba(244,237,224,.07);border-color:var(--line-2)}
+  .pos.active{
+    background:rgba(212,168,74,.08);
+    border-color:var(--gold);
+  }
+  .pos.done{
+    background:rgba(127,176,105,.06);
+    border-color:rgba(127,176,105,.35);
+  }
+  .pos-name{
+    font-family:"Fraunces",serif;
+    font-size:18px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .pos-prog{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    opacity:.7;
+    margin-bottom:8px;
+  }
+  .pos-bar{
+    height:3px;
+    background:rgba(244,237,224,.08);
+    overflow:hidden;
+  }
+  .pos-bar i{
+    display:block;
+    height:100%;
+    background:var(--gold);
+    transition:width .4s ease;
+  }
+  .pos.done .pos-bar i{background:var(--good)}
+  .pos-acc{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    opacity:.5;
+    margin-top:6px;
+  }
+
+  /* Main play area */
+  .stage{
+    display:grid;
+    grid-template-columns:1.4fr .9fr;
+    gap:32px;
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .stage{grid-template-columns:1fr}
+    .positions{grid-template-columns:repeat(3,1fr)}
+    .global-stats{font-size:11px;gap:14px}
+  }
+
+  .play{
+    background:linear-gradient(180deg,rgba(13,38,32,.6),rgba(8,22,15,.6));
+    border:1px solid var(--line-2);
+    padding:36px 32px;
+    position:relative;
+  }
+  .play::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    opacity:.6;
+  }
+
+  .scenario-label{
+    font-family:"JetBrains Mono",monospace;
+    text-transform:uppercase;
+    font-size:10px;
+    letter-spacing:.22em;
+    opacity:.55;
+    margin-bottom:10px;
+  }
+  .scenario{
+    font-family:"Fraunces",serif;
+    font-size:28px;
+    line-height:1.2;
+    margin-bottom:4px;
+  }
+  .scenario .pos-tag{
+    color:var(--gold);
+    font-style:italic;
+  }
+  .scenario-detail{
+    font-size:14px;
+    opacity:.65;
+    margin-bottom:32px;
+  }
+
+  /* Cards */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:32px;
+    perspective:800px;
+  }
+  .card{
+    aspect-ratio:5/7;
+    background:linear-gradient(180deg,#fbf6e9,#ede2c8);
+    border-radius:8px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.4) inset,
+      0 -2px 0 rgba(0,0,0,.06) inset,
+      0 6px 16px rgba(0,0,0,.45),
+      0 2px 4px rgba(0,0,0,.3);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    padding:10px 12px;
+    color:var(--ink);
+    animation:dealIn .45s cubic-bezier(.2,.7,.3,1) backwards;
+  }
+  .card:nth-child(1){animation-delay:.0s}
+  .card:nth-child(2){animation-delay:.08s}
+  .card:nth-child(3){animation-delay:.16s}
+  .card:nth-child(4){animation-delay:.24s}
+  @keyframes dealIn{
+    from{transform:translateY(-30px) rotateX(45deg);opacity:0}
+    to{transform:none;opacity:1}
+  }
+  .card .corner{
+    font-family:"Fraunces",serif;
+    font-weight:600;
+    line-height:.9;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+  }
+  .card .rank{font-size:26px}
+  .card .suit-small{font-size:18px;line-height:1}
+  .card .center{
+    flex:1;
+    display:grid;
+    place-items:center;
+    font-size:54px;
+    line-height:1;
+  }
+  .card .corner-bot{
+    transform:rotate(180deg);
+    align-self:flex-end;
+  }
+  @media (max-width:540px){
+    .card .rank{font-size:20px}
+    .card .center{font-size:38px}
+    .card .suit-small{font-size:14px}
+  }
+  .s-spade{color:var(--spade)}
+  .s-heart{color:var(--heart)}
+  .s-diamond{color:var(--diamond)}
+  .s-club{color:var(--club)}
+
+  /* Action buttons */
+  .actions{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  .btn{
+    appearance:none;
+    border:1px solid var(--line-2);
+    background:rgba(244,237,224,.04);
+    color:var(--cream);
+    padding:18px 8px;
+    font-family:"DM Sans",sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .btn:hover:not(:disabled){
+    background:rgba(244,237,224,.09);
+    border-color:var(--cream-soft);
+    transform:translateY(-1px);
+  }
+  .btn:active:not(:disabled){transform:translateY(0)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.fold:hover:not(:disabled){border-color:var(--rust)}
+  .btn.raise{
+    background:linear-gradient(180deg,rgba(212,168,74,.18),rgba(212,168,74,.06));
+    border-color:rgba(212,168,74,.5);
+    color:var(--gold-bright);
+  }
+  .btn.raise:hover:not(:disabled){
+    background:linear-gradient(180deg,rgba(212,168,74,.28),rgba(212,168,74,.12));
+    border-color:var(--gold-bright);
+  }
+  .btn .key{
+    display:block;
+    font-family:"JetBrains Mono",monospace;
+    font-size:9px;
+    opacity:.5;
+    margin-top:4px;
+    letter-spacing:.15em;
+  }
+
+  /* Feedback */
+  .feedback{
+    margin-top:24px;
+    padding:20px 22px;
+    border-left:3px solid var(--line-2);
+    background:rgba(244,237,224,.03);
+    min-height:96px;
+    transition:all .25s ease;
+    opacity:0;
+    transform:translateY(8px);
+  }
+  .feedback.show{opacity:1;transform:none}
+  .feedback.correct{border-left-color:var(--good);background:rgba(127,176,105,.07)}
+  .feedback.wrong{border-left-color:var(--bad);background:rgba(194,90,90,.07)}
+  .fb-head{
+    font-family:"Fraunces",serif;
+    font-size:20px;
+    margin-bottom:8px;
+  }
+  .fb-head.correct{color:var(--good)}
+  .fb-head.wrong{color:var(--bad)}
+  .fb-text{font-size:14px;line-height:1.5;opacity:.85}
+  .fb-score{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    margin-top:10px;
+    opacity:.55;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+  }
+  .next-row{
+    margin-top:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .next-btn{
+    appearance:none;
+    background:var(--gold);
+    color:var(--ink);
+    border:0;
+    padding:12px 22px;
+    font-family:"DM Sans",sans-serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .next-btn:hover{background:var(--gold-bright)}
+  .hint-key{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    opacity:.4;
+  }
+
+  /* Side panel */
+  .side{
+    background:rgba(244,237,224,.025);
+    border:1px solid var(--line);
+    padding:24px;
+  }
+  .side h3{
+    font-family:"Fraunces",serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 16px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+  }
+  .stat-row:last-child{border:0}
+  .stat-row .lbl{opacity:.6}
+  .stat-row .val{color:var(--gold);font-size:13px}
+  .stat-row .val.ok{color:var(--good)}
+  .stat-row .val.bad{color:var(--bad)}
+
+  .legend{margin-top:24px;font-size:12px;line-height:1.55;opacity:.65}
+  .legend strong{color:var(--gold);font-weight:600}
+  .reset-btn{
+    margin-top:24px;
+    width:100%;
+    appearance:none;
+    background:transparent;
+    border:1px solid var(--line-2);
+    color:var(--cream);
+    padding:10px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .reset-btn:hover{border-color:var(--rust);color:var(--rust)}
+
+  .complete-banner{
+    margin-top:20px;
+    padding:16px;
+    background:linear-gradient(90deg,rgba(212,168,74,.15),rgba(212,168,74,.03));
+    border:1px solid var(--gold);
+    text-align:center;
+  }
+  .complete-banner .t{
+    font-family:"Fraunces",serif;
+    font-size:20px;
+    color:var(--gold);
+    margin-bottom:4px;
+  }
+  .complete-banner .s{font-size:12px;opacity:.7}
+
+  /* Footer */
+  footer{
+    margin-top:40px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:11px;
+    opacity:.4;
+    font-family:"JetBrains Mono",monospace;
+    letter-spacing:.1em;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="mark">PLO Preflop</div>
+      <div class="sub">6-Max · Trainer</div>
+    </div>
+    <div class="global-stats">
+      <div class="gs-item">
+        <span class="gs-label">Hands</span>
+        <span class="gs-val" id="g-hands">0</span>
+      </div>
+      <div class="gs-item">
+        <span class="gs-label">Correct</span>
+        <span class="gs-val" id="g-correct">0</span>
+      </div>
+      <div class="gs-item">
+        <span class="gs-label">Accuracy</span>
+        <span class="gs-val" id="g-acc">—</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="positions" id="positions"></div>
+
+  <div class="stage">
+    <section class="play">
+      <div class="scenario-label">Scenario</div>
+      <div class="scenario" id="scenario">Loading…</div>
+      <div class="scenario-detail" id="scenario-detail"></div>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="actions">
+        <button class="btn fold" data-act="fold">Fold<span class="key">F</span></button>
+        <button class="btn call" data-act="call">Call<span class="key">C</span></button>
+        <button class="btn raise" data-act="raise">Raise<span class="key">R</span></button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row" id="next-row" style="display:none">
+        <span class="hint-key">press space or N for next hand</span>
+        <button class="next-btn" id="next-btn">Next hand →</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h3>Position progress</h3>
+      <div id="pos-stats"></div>
+
+      <div class="legend">
+        <p><strong>How it works.</strong> Each scenario presents either an open-raise spot (folded to you) or a spot facing a raise. Decide <em>fold</em>, <em>call</em>, or <em>raise</em>. Goal: 100 hands per position.</p>
+        <p><strong>Hand strength</strong> is scored on pair value, suitedness, connectivity (rundowns), and high cards — modeled on standard 6-max PLO opening / defending ranges.</p>
+      </div>
+      <button class="reset-btn" id="reset-btn">Reset all progress</button>
+      <div id="complete-area"></div>
+    </aside>
+  </div>
+
+  <footer>WORK ON YOUR PREFLOP — IT'S WHERE PLO IS WON OR LOST</footer>
+</div>
+
+<script>
+/* ============================================================
+   PLO PREFLOP TRAINER
+   ============================================================ */
+
+const RANKS = ['2','3','4','5','6','7','8','9','T','J','Q','K','A'];
+const RANK_VAL = {2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,T:10,J:11,Q:12,K:13,A:14};
+const SUITS = ['s','h','d','c'];
+const SUIT_GLYPH = {s:'♠',h:'♥',d:'♦',c:'♣'};
+const SUIT_CLASS = {s:'s-spade',h:'s-heart',d:'s-diamond',c:'s-club'};
+
+const POSITIONS = ['UTG','MP','CO','BTN','SB','BB'];
+const POS_NAMES = {
+  UTG:'Under the Gun',
+  MP:'Middle Position',
+  CO:'Cutoff',
+  BTN:'Button',
+  SB:'Small Blind',
+  BB:'Big Blind'
+};
+
+const HAND_GOAL = 100;
+
+/* ----------- Hand evaluation ----------- */
+function evalHand(cards){
+  // cards: [{r,s}] where r is the rank string
+  const vals = cards.map(c=>RANK_VAL[c.r]).sort((a,b)=>b-a);
+  const suits = cards.map(c=>c.s);
+
+  // pair counts
+  const counts = {};
+  vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+  const pairs = Object.entries(counts)
+    .filter(([,c])=>c>=2)
+    .map(([v,c])=>({v:+v,c}))
+    .sort((a,b)=>b.v-a.v);
+  const trips = pairs.find(p=>p.c>=3);
+  const quads = pairs.find(p=>p.c===4);
+
+  // suit distro
+  const sc = {};
+  suits.forEach(s=>sc[s]=(sc[s]||0)+1);
+  const sd = Object.values(sc).sort((a,b)=>b-a);
+
+  let score = 0;
+  const tags = [];
+
+  // Trips/quads = bad in PLO (dead cards)
+  if (quads){ score -= 35; tags.push('quad'); }
+  else if (trips){ score -= 18; tags.push('trip'); }
+
+  // Pairs
+  if (pairs.length>=1 && !trips && !quads){
+    const p1 = pairs[0].v;
+    const pairBonus = {14:50,13:35,12:25,11:18,10:12,9:8,8:6,7:5}[p1] ?? 3;
+    score += pairBonus;
+    if (p1===14) tags.push('AA');
+    else if (p1===13) tags.push('KK');
+    else if (p1===12) tags.push('QQ');
+    else tags.push('pair');
+    if (pairs.length===2){
+      const p2 = pairs[1].v;
+      let bonus = p2>=10 ? 12 : (p2>=7 ? 7 : 4);
+      // Both pairs broadway (TT+) — premium (e.g. JJTT, QQJJ, KKQQ)
+      if (pairs[0].v >= 10 && p2 >= 10) bonus += 9;
+      score += bonus;
+      tags.push('two-pair');
+    }
+  }
+
+  // Suitedness
+  if (sd[0]===2 && sd[1]===2){
+    score += 14;
+    tags.push('double-suited');
+  } else if (sd[0]===2){
+    // single-suited; ace-suited extra
+    const flushSuit = Object.entries(sc).find(([,c])=>c===2)[0];
+    const flushVals = cards.filter(c=>c.s===flushSuit).map(c=>RANK_VAL[c.r]);
+    if (flushVals.includes(14)){ score += 9; tags.push('A-suited'); }
+    else if (flushVals.some(v=>v>=12)){ score += 7; tags.push('hi-suited'); }
+    else { score += 5; tags.push('suited'); }
+  } else if (sd[0]===3){
+    score -= 4; tags.push('3-flush');
+  } else if (sd[0]===4){
+    score -= 18; tags.push('monotone');
+  } else {
+    tags.push('rainbow');
+  }
+
+  // Connectivity (use unique values)
+  const uniq = [...new Set(vals)].sort((a,b)=>b-a);
+  let connect = 0;
+
+  if (uniq.length>=4 && pairs.length===0){
+    // 4 unique cards
+    const gaps = [];
+    for (let i=0;i<uniq.length-1;i++) gaps.push(uniq[i]-uniq[i+1]);
+    const totalGap = uniq[0]-uniq[3];
+    if (totalGap===3) connect += 28;        // perfect rundown JT98
+    else if (totalGap===4) connect += 20;   // 1-gap rundown
+    else if (totalGap===5) connect += 13;
+    else if (totalGap===6) connect += 7;
+    else if (totalGap<=8) connect += 3;
+
+    // dangler: biggest gap > 4 between adjacent
+    const maxGap = Math.max(...gaps);
+    if (maxGap >= 5 && totalGap >= 7) connect -= 8;
+
+    // low-rundown penalty
+    if (uniq[0] <= 7) connect -= 12;
+    else if (uniq[0] <= 8) connect -= 5;
+
+    // ace-broadway rundown bonus (AKQJ, AKQT, etc with ace)
+    if (uniq[0]===14 && uniq[3]>=10) connect += 4;
+  } else if (pairs.length===1 && uniq.length===3){
+    // pair + 2 side cards
+    const sides = uniq.filter(v=>v!==pairs[0].v).sort((a,b)=>b-a);
+    const sideGap = sides[0]-sides[1];
+    if (sideGap===1) connect += 10;
+    else if (sideGap===2) connect += 7;
+    else if (sideGap===3) connect += 4;
+    // bonus if sides are high
+    if (sides[0]>=11) connect += 3;
+    if (sides[1]<=4 && pairs[0].v < 12) connect -= 5; // dangling lows w/ low pair
+  }
+
+  score += connect;
+
+  // High-card density
+  vals.forEach(v=>{
+    if (v===14) score += 6;
+    else if (v===13) score += 4;
+    else if (v===12) score += 2.5;
+    else if (v===11) score += 1.5;
+    else if (v===10) score += 0.7;
+  });
+
+  return {score: Math.round(score), tags};
+}
+
+/* ----------- Generate a random hand ----------- */
+function dealHand(){
+  const deck = [];
+  for (const r of RANKS) for (const s of SUITS) deck.push({r,s});
+  // shuffle
+  for (let i=deck.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]] = [deck[j],deck[i]];
+  }
+  return deck.slice(0,4);
+}
+
+/* ----------- Decide correct action ----------- */
+// Thresholds tuned to roughly match standard 6-max PLO ranges.
+const OPEN_THRESH = { UTG:50, MP:42, CO:34, BTN:26, SB:30 };
+// Facing a raise: 3-bet/call/fold thresholds (called by "facing")
+const FACE_THRESH = {
+  UTG:  {threeBet:60, call:42},
+  MP:   {threeBet:58, call:40},
+  CO:   {threeBet:55, call:37},
+  BTN:  {threeBet:52, call:32},
+  SB:   {threeBet:55, call:38},  // OOP, tighter call
+  BB:   {threeBet:54, call:24}   // closes action, getting price
+};
+
+function correctAction(scenario, hand){
+  const {score,tags} = evalHand(hand);
+  const isAA = tags.includes('AA');
+  const isKK = tags.includes('KK');
+  const isDS = tags.includes('double-suited');
+
+  if (scenario.kind === 'open'){
+    const t = OPEN_THRESH[scenario.pos];
+    // BTN/SB occasional flat is real but for trainer simplicity: open or fold
+    return score >= t ? 'raise' : 'fold';
+  }
+
+  // facing a raise
+  const t = FACE_THRESH[scenario.pos];
+  // Premium 3-bet adjustments
+  if (isAA && (isDS || score >= 55)) return 'raise';
+  if (isKK && isDS && score >= 55)   return 'raise';
+
+  if (score >= t.threeBet) return 'raise';
+  if (score >= t.call)     return 'call';
+  return 'fold';
+}
+
+/* ----------- Build a scenario ----------- */
+// Distribution per position of (open vs facing-raise)
+const SCEN_MIX = {
+  UTG: [['open',1.0]],
+  MP:  [['open',0.6],['face',0.4]],
+  CO:  [['open',0.4],['face',0.6]],
+  BTN: [['open',0.25],['face',0.75]],
+  SB:  [['open',0.3],['face',0.7]],
+  BB:  [['face',1.0]]
+};
+const RAISER_OPTIONS = {
+  UTG: ['UTG','MP','CO','BTN','SB'],
+  MP:  ['UTG'],
+  CO:  ['UTG','MP'],
+  BTN: ['UTG','MP','CO'],
+  SB:  ['UTG','MP','CO','BTN'],
+  BB:  ['UTG','MP','CO','BTN','SB']
+};
+
+function pickWeighted(arr){
+  const total = arr.reduce((s,x)=>s+x[1],0);
+  let r = Math.random()*total;
+  for (const x of arr){ r -= x[1]; if (r<=0) return x[0]; }
+  return arr[arr.length-1][0];
+}
+
+function buildScenario(pos){
+  const kind = pickWeighted(SCEN_MIX[pos]);
+  if (kind === 'open'){
+    return {pos, kind:'open'};
+  }
+  // facing a raise
+  const raisers = RAISER_OPTIONS[pos];
+  const raiser = raisers[Math.floor(Math.random()*raisers.length)];
+  return {pos, kind:'face', raiser};
+}
+
+function scenarioText(s){
+  if (s.kind==='open'){
+    return {
+      head:`Folded to you in <span class="pos-tag">${s.pos}</span>`,
+      detail:`You are first to act. Action: fold or open-raise.`
+    };
+  }
+  return {
+    head:`<span class="pos-tag">${s.pos}</span> facing a raise from ${s.raiser}`,
+    detail:`${s.raiser} opened pot-sized. Decide fold, flat-call, or 3-bet.`
+  };
+}
+
+/* ----------- State (in-memory) ----------- */
+const defaultState = ()=>({
+  perPos: Object.fromEntries(POSITIONS.map(p=>[p,{played:0,correct:0}])),
+  current: null,
+  activePos: 'UTG'
+});
+let state = defaultState();
+function saveState(){ /* in-memory; no-op */ }
+
+/* ----------- UI ----------- */
+const $ = sel => document.querySelector(sel);
+const positionsEl = $('#positions');
+const cardsEl = $('#cards');
+const scenarioEl = $('#scenario');
+const detailEl = $('#scenario-detail');
+const feedbackEl = $('#feedback');
+const nextRow = $('#next-row');
+const nextBtn = $('#next-btn');
+const completeArea = $('#complete-area');
+
+function renderPositions(){
+  positionsEl.innerHTML = POSITIONS.map(p=>{
+    const s = state.perPos[p];
+    const pct = Math.min(100, Math.round(100*s.played/HAND_GOAL));
+    const acc = s.played ? Math.round(100*s.correct/s.played) : 0;
+    const isActive = state.activePos===p;
+    const isDone = s.played >= HAND_GOAL;
+    return `<div class="pos ${isActive?'active':''} ${isDone?'done':''}" data-pos="${p}">
+      <div class="pos-name">${p}</div>
+      <div class="pos-prog">${s.played}<span style="opacity:.4">/${HAND_GOAL}</span></div>
+      <div class="pos-bar"><i style="width:${pct}%"></i></div>
+      <div class="pos-acc">${s.played?acc+'% acc':'—'}</div>
+    </div>`;
+  }).join('');
+  positionsEl.querySelectorAll('.pos').forEach(el=>{
+    el.addEventListener('click',()=>{
+      state.activePos = el.dataset.pos;
+      saveState();
+      renderPositions();
+      newHand();
+    });
+  });
+}
+
+function renderSidePanel(){
+  const sp = $('#pos-stats');
+  sp.innerHTML = POSITIONS.map(p=>{
+    const s = state.perPos[p];
+    const acc = s.played ? Math.round(100*s.correct/s.played) : null;
+    const cls = acc===null?'':(acc>=70?'ok':acc<55?'bad':'');
+    return `<div class="stat-row">
+      <span class="lbl">${p} · ${POS_NAMES[p]}</span>
+      <span class="val ${cls}">${s.played}/${HAND_GOAL}${acc!==null?` · ${acc}%`:''}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderGlobals(){
+  let played=0, correct=0;
+  for (const p of POSITIONS){
+    played += state.perPos[p].played;
+    correct += state.perPos[p].correct;
+  }
+  $('#g-hands').textContent = played;
+  $('#g-correct').textContent = correct;
+  $('#g-acc').textContent = played ? Math.round(100*correct/played)+'%' : '—';
+
+  // overall complete banner
+  const allDone = POSITIONS.every(p=>state.perPos[p].played >= HAND_GOAL);
+  completeArea.innerHTML = allDone ? `
+    <div class="complete-banner">
+      <div class="t">600 hands complete</div>
+      <div class="s">Overall accuracy ${played?Math.round(100*correct/played):0}%</div>
+    </div>` : '';
+}
+
+function renderCards(hand){
+  cardsEl.innerHTML = hand.map(c=>{
+    const cls = SUIT_CLASS[c.s];
+    const g = SUIT_GLYPH[c.s];
+    return `<div class="card ${cls}">
+      <div class="corner"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
+      <div class="center">${g}</div>
+      <div class="corner corner-bot"><span class="rank">${c.r}</span><span class="suit-small">${g}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function newHand(){
+  // If active position is at goal, auto-pick another that isn't
+  if (state.perPos[state.activePos].played >= HAND_GOAL){
+    const next = POSITIONS.find(p=>state.perPos[p].played < HAND_GOAL);
+    if (next) state.activePos = next;
+  }
+  const pos = state.activePos;
+  const scenario = buildScenario(pos);
+  const hand = dealHand();
+  const correct = correctAction(scenario, hand);
+  state.current = {pos, scenario, hand, correct};
+  saveState();
+  // render
+  const txt = scenarioText(scenario);
+  scenarioEl.innerHTML = txt.head;
+  detailEl.textContent = txt.detail;
+  renderCards(hand);
+  renderPositions();
+  feedbackEl.className = 'feedback';
+  feedbackEl.innerHTML = '';
+  nextRow.style.display = 'none';
+  // Re-enable buttons
+  document.querySelectorAll('.btn[data-act]').forEach(b=>b.disabled=false);
+}
+
+function explain(scenario, hand, ev, correct, chosen){
+  const ok = chosen === correct;
+  const handStr = hand.map(c=>c.r+SUIT_GLYPH[c.s]).join(' ');
+  let why = '';
+  const tagSet = new Set(ev.tags);
+  const niceTags = [...tagSet].filter(t=>!['rainbow','pair'].includes(t));
+  const tagStr = niceTags.length ? niceTags.join(' · ') : 'no special structure';
+
+  if (scenario.kind==='open'){
+    const t = OPEN_THRESH[scenario.pos];
+    if (correct==='raise'){
+      why = `From ${scenario.pos} the open threshold is ${t}. Your hand scores ${ev.score} → open-raise. Strengths: ${tagStr}.`;
+    } else {
+      why = `From ${scenario.pos} the open threshold is ${t}. Your hand scores ${ev.score} → fold. ${tagStr.includes('low')||ev.score<20?'Too weak — small/disconnected/non-suited.':'Marginal but not strong enough for this position.'}`;
+    }
+  } else {
+    const t = FACE_THRESH[scenario.pos];
+    if (correct==='raise'){
+      why = `Facing a raise in ${scenario.pos}, 3-bet threshold is ${t.threeBet}. Score ${ev.score} qualifies as a 3-bet (${tagStr}).`;
+    } else if (correct==='call'){
+      why = `Facing a raise in ${scenario.pos}, call range is score ${t.call}–${t.threeBet}. You score ${ev.score} (${tagStr}) — flat-call to play postflop with position/equity.`;
+    } else {
+      why = `Facing a raise in ${scenario.pos}, call threshold is ${t.call}. You score ${ev.score} (${tagStr}) — fold; not enough strength against a raiser's range.`;
+    }
+  }
+
+  return {ok, why, handStr};
+}
+
+function act(chosen){
+  if (!state.current) return;
+  const {pos, scenario, hand, correct} = state.current;
+  const ev = evalHand(hand);
+  const r = explain(scenario, hand, ev, correct, chosen);
+
+  state.perPos[pos].played += 1;
+  if (r.ok) state.perPos[pos].correct += 1;
+  saveState();
+
+  feedbackEl.className = 'feedback show ' + (r.ok?'correct':'wrong');
+  feedbackEl.innerHTML = `
+    <div class="fb-head ${r.ok?'correct':'wrong'}">${r.ok?'Correct':'Incorrect'} — ${labelFor(correct)}</div>
+    <div class="fb-text">${r.why}</div>
+    <div class="fb-score">${r.handStr} · score ${ev.score} · you chose ${chosen.toUpperCase()}</div>
+  `;
+  document.querySelectorAll('.btn[data-act]').forEach(b=>b.disabled=true);
+  nextRow.style.display = 'flex';
+  renderPositions();
+  renderSidePanel();
+  renderGlobals();
+}
+
+function labelFor(a){
+  return {fold:'Fold',call:'Call',raise:'Raise (or 3-bet)'}[a];
+}
+
+/* ----------- Wire up ----------- */
+document.querySelectorAll('.btn[data-act]').forEach(b=>{
+  b.addEventListener('click',()=>act(b.dataset.act));
+});
+nextBtn.addEventListener('click', newHand);
+
+document.addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  // If feedback is showing, space/n/enter goes to next
+  const showingFb = feedbackEl.classList.contains('show');
+  if (showingFb && (k===' '||k==='n'||k==='enter')){
+    e.preventDefault();
+    newHand();
+    return;
+  }
+  if (!showingFb){
+    if (k==='f') act('fold');
+    else if (k==='c') act('call');
+    else if (k==='r') act('raise');
+  }
+});
+
+$('#reset-btn').addEventListener('click',()=>{
+  if (confirm('Reset all progress?')){
+    state = defaultState();
+    saveState();
+    renderPositions();
+    renderSidePanel();
+    renderGlobals();
+    newHand();
+  }
+});
+
+/* init */
+renderPositions();
+renderSidePanel();
+renderGlobals();
+newHand();
+</script>
+</body>
+</html>
